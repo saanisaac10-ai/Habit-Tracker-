@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and Meowscles preferences, private to the owning user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (PII, strictly owner-only).",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Google Sign-In.",
+          "maxLength": 500
+        },
+        "weeklyGoal": {
+          "type": "integer",
+          "description": "Target workout days per week (2 to 7)."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred UI theme.",
+          "enum": ["dark", "light"]
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether tactile rotary dial clicks are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "weeklyGoal",
+        "theme",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutEntry": {
+      "title": "WorkoutEntry",
+      "description": "A single day's workout habit entry keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Workout calendar date in ISO YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Workout modality category.",
+          "enum": ["Home Workout", "Cardio", "Upperbody", "LowerBody", "Mixed"]
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Workout duration in minutes (5 to 300)."
+        },
+        "mood": {
+          "type": "integer",
+          "description": "Post-workout cat mood score (1 to 5)."
+        },
+        "loggedHour": {
+          "type": "integer",
+          "description": "Hour of day when the workout was logged (0 to 23)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short workout note.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workout entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workout entry was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "type",
+        "duration",
+        "mood",
+        "loggedHour",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DayFlag": {
+      "title": "DayFlag",
+      "description": "Rest/break or skipped day marker keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Calendar date in ISO YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Whether the day is a streak-preserving break or a logged skip.",
+          "enum": ["break", "skip"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the day flag was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the day flag was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "kind",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences document owned by userId."
+    },
+    "/users/{userId}/workouts/{dateISO}": {
+      "schema": { "$ref": "#/entities/WorkoutEntry" },
+      "description": "Per-date workout log documents owned by userId."
+    },
+    "/users/{userId}/dayFlags/{dateISO}": {
+      "schema": { "$ref": "#/entities/DayFlag" },
+      "description": "Per-date break or skip day markers owned by userId."
+    }
+  }
+}

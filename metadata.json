@@ -1,0 +1,8 @@
+{
+  "name": "Meowscles — Workout Habit Tracker",
+  "description": "Minimalist workout habit tracker PWA with a reactive mascot, tactile rotary duration dial, custom cat mood scale, sassy cat validation quotes, streak calendar, and optional Firestore Cloud Sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

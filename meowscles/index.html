@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Meowscles" />
   <meta name="theme-color" content="#050507" />
   <title>Meowscles — Workout Habit Tracker</title>
+  <meta name="description" content="Minimalist workout habit tracker PWA with a reactive mascot, tactile rotary duration dial, custom cat mood scale, sassy cat validation quotes, streak calendar, and optional Firestore Cloud Sync." />
+  <meta property="og:title" content="Meowscles — Workout Habit Tracker" />
+  <meta property="og:description" content="Minimalist workout habit tracker PWA with a reactive mascot, tactile rotary duration dial, custom cat mood scale, sassy cat validation quotes, streak calendar, and optional Firestore Cloud Sync." />
 
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23E8FF52'/%3E%3Ccircle cx='90' cy='90' r='44' fill='%2308080A'/%3E%3Ccircle cx='74' cy='86' r='10' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3Ccircle cx='106' cy='86' r='10' fill='none' stroke='%23FFFFFF' stroke-width='4'/%3E%3C/svg%3E" />
 
@@ -67,13 +70,20 @@
       box-sizing: border-box;
     }
 
+    html {
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      overflow-x: clip;
+    }
+
     html, body {
       width: 100%;
       max-width: 100vw;
-      overflow-x: hidden;
       background-color: var(--bg);
       color: var(--text);
-      overscroll-behavior-y: none;
       margin: 0;
       padding: 0;
       min-height: 100dvh;
@@ -93,7 +103,7 @@
       padding-left: 16px;
       padding-right: 16px;
       position: relative;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .panel {
@@ -295,6 +305,9 @@
         </div>
       </div>
       <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-header-avatar" aria-label="Google Account" class="hidden tap w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center mr-1" style="border: 1.5px solid #84E136;">
+          <img id="header-avatar-img" src="" alt="Account" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+        </button>
         <button id="btn-theme-toggle" aria-label="Toggle theme" class="tap w-9 h-9 rounded-full flex items-center justify-center" style="color: var(--text-secondary);">
           <i data-lucide="sun" class="w-[17px] h-[17px] hidden dark:block"></i>
           <i data-lucide="moon" class="w-[17px] h-[17px] block dark:hidden"></i>
@@ -830,25 +843,73 @@
         </div>
       </div>
 
-      <!-- Lightweight Firestore Cloud Sync -->
+      <!-- Google Sign-In & Firestore Cloud Sync -->
       <div class="panel-soft rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i data-lucide="cloud" class="w-4 h-4 text-popBlue"></i>
-            <span class="text-xs font-bold">Firestore Cloud Sync</span>
+            <span class="text-xs font-bold">Cloud Sync</span>
           </div>
           <span class="text-[11px] font-semibold" id="cloud-sync-status" style="color: var(--text-secondary);">Local only</span>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="sync-project-input" placeholder="Firebase Project ID"
-            class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--surface); border: 1px solid var(--border);" />
-          <input type="text" id="sync-key-input" placeholder="Personal Sync Key"
-            class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--surface); border: 1px solid var(--border);" />
+
+        <!-- Signed-out Google Sign-In -->
+        <div id="google-signed-out" class="space-y-2">
+          <button id="btn-google-signin" type="button" class="tap w-full h-10 rounded-xl bg-white text-[#111114] text-xs font-semibold flex items-center justify-center gap-2 shadow-sm border border-black/10">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span id="btn-google-signin-label">Continue with Google</span>
+          </button>
+          <p class="text-[11px] leading-snug" style="color: var(--text-secondary);">
+            Sign in with Google to back up and sync your workout streaks across devices.
+          </p>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-cloud-push" class="tap h-9 rounded-xl btn-pop text-xs font-bold">Push to Cloud</button>
-          <button id="btn-cloud-pull" class="tap h-9 rounded-xl text-xs font-semibold" style="background: var(--surface); border: 1px solid var(--border);">Pull from Cloud</button>
+
+        <!-- Signed-in Account Card -->
+        <div id="google-signed-in" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl" style="background: var(--surface); border: 1px solid var(--border);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-popYellow/20 text-xs font-bold text-popYellow" id="google-avatar-wrap">
+                <img id="google-user-avatar" src="" alt="" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer" />
+                <span id="google-user-initial">M</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate" id="google-user-name">User</div>
+                <div class="text-[10px] truncate" style="color: var(--text-secondary);" id="google-user-email">user@example.com</div>
+              </div>
+            </div>
+            <button id="btn-google-signout" type="button" class="tap px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0" style="background: var(--surface-2); color: var(--text-secondary);">
+              Sign out
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-cloud-push" type="button" class="tap h-9 rounded-xl btn-pop text-xs font-bold">Push to Cloud</button>
+            <button id="btn-cloud-pull" type="button" class="tap h-9 rounded-xl text-xs font-semibold" style="background: var(--surface); border: 1px solid var(--border);">Pull from Cloud</button>
+          </div>
         </div>
+
+        <!-- Collapsible Legacy Custom REST Sync -->
+        <details class="pt-1 border-t" style="border-color: var(--border);">
+          <summary class="text-[11px] font-medium cursor-pointer select-none py-1" style="color: var(--text-secondary);">
+            Custom Firebase REST sync
+          </summary>
+          <div class="space-y-2 pt-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="sync-project-input" placeholder="Firebase Project ID"
+                class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--surface); border: 1px solid var(--border);" />
+              <input type="text" id="sync-key-input" placeholder="Personal Sync Key"
+                class="w-full px-3 py-2 rounded-xl text-xs outline-none" style="background: var(--surface); border: 1px solid var(--border);" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-rest-push" type="button" class="tap h-8 rounded-xl text-[11px] font-semibold" style="background: var(--surface); border: 1px solid var(--border);">REST Push</button>
+              <button id="btn-rest-pull" type="button" class="tap h-8 rounded-xl text-[11px] font-semibold" style="background: var(--surface); border: 1px solid var(--border);">REST Pull</button>
+            </div>
+          </div>
+        </details>
       </div>
 
       <!-- Backup & Restore JSON -->
@@ -1207,14 +1268,65 @@
     }
 
     function updateSyncUI() {
-      const configured = Boolean(state.cloud?.projectId && state.cloud?.syncKey);
-      document.getElementById('header-sync-dot').classList.toggle('hidden', !configured);
+      const cloudApi = window.MeowsclesCloud;
+      const gUser = cloudApi?.getUser?.() || null;
+      const restConfigured = Boolean(state.cloud?.projectId && state.cloud?.syncKey);
+      const activeSync = Boolean(gUser || restConfigured);
+
+      const dotEl = document.getElementById('header-sync-dot');
+      if (dotEl) dotEl.classList.toggle('hidden', !activeSync || Boolean(gUser?.photoURL));
+
+      const headerAvatarBtn = document.getElementById('btn-header-avatar');
+      const headerAvatarImg = document.getElementById('header-avatar-img');
+      if (headerAvatarBtn && headerAvatarImg) {
+        if (gUser && gUser.photoURL) {
+          headerAvatarImg.src = gUser.photoURL;
+          headerAvatarBtn.classList.remove('hidden');
+        } else {
+          headerAvatarBtn.classList.add('hidden');
+        }
+      }
+
+      const signedOutEl = document.getElementById('google-signed-out');
+      const signedInEl = document.getElementById('google-signed-in');
+      if (signedOutEl && signedInEl) {
+        signedOutEl.classList.toggle('hidden', Boolean(gUser));
+        signedInEl.classList.toggle('hidden', !gUser);
+      }
+
+      if (gUser) {
+        const nameEl = document.getElementById('google-user-name');
+        const emailEl = document.getElementById('google-user-email');
+        const avatarImg = document.getElementById('google-user-avatar');
+        const initialEl = document.getElementById('google-user-initial');
+        if (nameEl) nameEl.textContent = gUser.displayName || 'Google User';
+        if (emailEl) emailEl.textContent = gUser.email || '';
+        if (avatarImg && initialEl) {
+          if (gUser.photoURL) {
+            avatarImg.src = gUser.photoURL;
+            avatarImg.classList.remove('hidden');
+            initialEl.classList.add('hidden');
+          } else {
+            avatarImg.classList.add('hidden');
+            initialEl.textContent = (gUser.displayName || gUser.email || 'M').slice(0, 1).toUpperCase();
+            initialEl.classList.remove('hidden');
+          }
+        }
+      }
+
       const statusEl = document.getElementById('cloud-sync-status');
       if (statusEl) {
-        statusEl.textContent = configured
-          ? (state.cloud.lastSynced ? `Synced · ${state.cloud.lastSynced}` : 'Ready to sync')
-          : 'Local only';
-        statusEl.style.color = configured ? '#84E136' : 'var(--text-secondary)';
+        const statusOverride = cloudApi?.getStatusText?.();
+        if (gUser) {
+          statusEl.textContent = statusOverride || (state.cloud?.lastSynced ? `Synced · ${state.cloud.lastSynced}` : 'Google connected');
+          statusEl.style.color = '#84E136';
+        } else if (restConfigured) {
+          statusEl.textContent = state.cloud.lastSynced ? `Synced · ${state.cloud.lastSynced}` : 'REST ready';
+          statusEl.style.color = '#84E136';
+        } else {
+          statusEl.textContent = 'Local only';
+          statusEl.style.color = 'var(--text-secondary)';
+        }
       }
     }
 
@@ -2047,7 +2159,11 @@
       renderAll();
       const mObj = getMoodObj(draftMood);
       showCatValidation('workout', `${draftType} · ${draftDuration} min · ${mObj.label}`, draftMood);
-      if (state.cloud?.projectId && state.cloud?.syncKey) syncToCloud(true);
+      if (window.MeowsclesCloud?.isSignedIn?.()) {
+        window.MeowsclesCloud.saveWorkout(editingDateISO, state.workouts[editingDateISO]);
+      } else if (state.cloud?.projectId && state.cloud?.syncKey) {
+        syncToCloud(true);
+      }
     }
 
     function renderSoundToggleBtn() {
@@ -2072,10 +2188,10 @@
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         renderAll();
+        window.MeowsclesCloud?.schedulePreferenceSync?.();
       });
 
-      // Settings modal
-      document.getElementById('btn-open-settings').addEventListener('click', () => {
+      const openSettingsModal = () => {
         document.getElementById('settings-goal-slider').value = state.weeklyGoal;
         document.getElementById('settings-goal-label').textContent = `${state.weeklyGoal} days / week`;
         document.getElementById('sync-project-input').value = state.cloud?.projectId || '';
@@ -2084,7 +2200,11 @@
         updateSyncUI();
         document.getElementById('modal-settings').classList.remove('hidden');
         lucide.createIcons();
-      });
+      };
+
+      // Settings modal & header avatar shortcut
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-header-avatar').addEventListener('click', openSettingsModal);
       document.getElementById('btn-close-settings').addEventListener('click', () => {
         document.getElementById('modal-settings').classList.add('hidden');
       });
@@ -2093,6 +2213,7 @@
         document.getElementById('settings-goal-label').textContent = `${state.weeklyGoal} days / week`;
         saveState();
         renderAll();
+        window.MeowsclesCloud?.schedulePreferenceSync?.();
       });
 
       document.getElementById('btn-toggle-sound').addEventListener('click', () => {
@@ -2100,10 +2221,37 @@
         saveState();
         renderSoundToggleBtn();
         if (state.soundEnabled) playDialTick();
+        window.MeowsclesCloud?.schedulePreferenceSync?.();
       });
 
-      // Cloud Sync controls
+      // Google Sign-In & Cloud Sync controls
+      document.getElementById('btn-google-signin').addEventListener('click', () => {
+        if (!window.MeowsclesCloud?.signIn) {
+          showToast('Cloud sign-in is loading, try again');
+          return;
+        }
+        window.MeowsclesCloud.signIn();
+      });
+      document.getElementById('btn-google-signout').addEventListener('click', () => {
+        window.MeowsclesCloud?.signOut?.();
+      });
       document.getElementById('btn-cloud-push').addEventListener('click', () => {
+        if (window.MeowsclesCloud?.isSignedIn?.()) {
+          window.MeowsclesCloud.pushAll();
+        } else {
+          showToast('Sign in with Google first');
+        }
+      });
+      document.getElementById('btn-cloud-pull').addEventListener('click', () => {
+        if (window.MeowsclesCloud?.isSignedIn?.()) {
+          window.MeowsclesCloud.pullAll(false);
+        } else {
+          showToast('Sign in with Google first');
+        }
+      });
+
+      // Legacy custom REST Sync controls
+      document.getElementById('btn-rest-push').addEventListener('click', () => {
         state.cloud = {
           ...state.cloud,
           projectId: document.getElementById('sync-project-input').value.trim(),
@@ -2112,7 +2260,7 @@
         saveState();
         syncToCloud(false);
       });
-      document.getElementById('btn-cloud-pull').addEventListener('click', () => {
+      document.getElementById('btn-rest-pull').addEventListener('click', () => {
         state.cloud = {
           ...state.cloud,
           projectId: document.getElementById('sync-project-input').value.trim(),
@@ -2278,7 +2426,11 @@
         closeCheckinModal();
         renderAll();
         showCatValidation('break', `${formatShortDate(editingDateISO)} · Streak preserved`);
-        if (state.cloud?.projectId && state.cloud?.syncKey) syncToCloud(true);
+        if (window.MeowsclesCloud?.isSignedIn?.()) {
+          window.MeowsclesCloud.saveDayFlag(editingDateISO, 'break');
+        } else if (state.cloud?.projectId && state.cloud?.syncKey) {
+          syncToCloud(true);
+        }
       });
 
       document.getElementById('btn-apply-skip').addEventListener('click', () => {
@@ -2289,7 +2441,11 @@
         closeCheckinModal();
         renderAll();
         showCatValidation('skip', `${formatShortDate(editingDateISO)} · Logged honestly`);
-        if (state.cloud?.projectId && state.cloud?.syncKey) syncToCloud(true);
+        if (window.MeowsclesCloud?.isSignedIn?.()) {
+          window.MeowsclesCloud.saveDayFlag(editingDateISO, 'skip');
+        } else if (state.cloud?.projectId && state.cloud?.syncKey) {
+          syncToCloud(true);
+        }
       });
 
       document.getElementById('btn-delete-entry').addEventListener('click', () => {
@@ -2300,7 +2456,11 @@
         closeCheckinModal();
         renderAll();
         showToast('Entry removed');
-        if (state.cloud?.projectId && state.cloud?.syncKey) syncToCloud(true);
+        if (window.MeowsclesCloud?.isSignedIn?.()) {
+          window.MeowsclesCloud.deleteEntry(editingDateISO);
+        } else if (state.cloud?.projectId && state.cloud?.syncKey) {
+          syncToCloud(true);
+        }
       });
 
       document.getElementById('btn-close-validation').addEventListener('click', () => {
@@ -2314,6 +2474,560 @@
 
       renderAll();
     });
+  </script>
+
+  <!-- Firebase Google Sign-In & Authenticated Firestore Cloud Sync (v11.4.0 CDN ESM) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      collection,
+      query,
+      where,
+      limit,
+      getDoc,
+      getDocFromServer,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      writeBatch,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const OperationType = Object.freeze({
+      CREATE: 'create',
+      UPDATE: 'update',
+      DELETE: 'delete',
+      LIST: 'list',
+      GET: 'get',
+      WRITE: 'write',
+    });
+
+    const ALLOWED_TYPES = new Set(['Home Workout', 'Cardio', 'Upperbody', 'LowerBody', 'Mixed']);
+    const DATE_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+    const MAX_QUERY_LIMIT = 500;
+    const BATCH_CHUNK_SIZE = 180;
+
+    let auth = null;
+    let db = null;
+    let googleProvider = null;
+    let currentUser = null;
+    let authReady = false;
+    let statusText = '';
+    let prefDebounceTimer = null;
+
+    function handleFirestoreError(error, operationType, path) {
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        authInfo: {
+          userId: auth?.currentUser?.uid ?? null,
+          email: auth?.currentUser?.email ?? null,
+          emailVerified: auth?.currentUser?.emailVerified ?? null,
+          isAnonymous: auth?.currentUser?.isAnonymous ?? null,
+          tenantId: auth?.currentUser?.tenantId ?? null,
+          providerInfo:
+            auth?.currentUser?.providerData?.map((p) => ({
+              providerId: p.providerId,
+              email: p.email,
+            })) || [],
+        },
+        operationType,
+        path,
+      };
+      console.error('Firestore Error:', JSON.stringify(errInfo));
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    function setCloudStatus(text) {
+      statusText = text;
+      if (typeof updateSyncUI === 'function') updateSyncUI();
+    }
+
+    function clampInt(val, min, max, fallback) {
+      const n = Math.round(Number(val));
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function sanitizeProfileFields(user) {
+      const payload = {
+        displayName: String(user.displayName || 'Meowscles User').trim().slice(0, 100),
+        email: String(user.email || '').trim().slice(0, 254),
+        weeklyGoal: clampInt(state.weeklyGoal, 2, 7, 5),
+        theme: state.theme === 'light' ? 'light' : 'dark',
+        soundEnabled: Boolean(state.soundEnabled),
+      };
+      if (user.photoURL) {
+        payload.photoURL = String(user.photoURL).trim().slice(0, 500);
+      }
+      return payload;
+    }
+
+    function sanitizeWorkoutPayload(dateISO, w, uid, includeCreatedAt) {
+      if (!DATE_REGEX.test(dateISO)) return null;
+      const type = ALLOWED_TYPES.has(w?.type) ? w.type : 'Mixed';
+      const data = {
+        ownerId: uid,
+        date: dateISO,
+        type,
+        duration: clampInt(w?.duration, 5, 300, 45),
+        mood: clampInt(w?.mood, 1, 5, 3),
+        loggedHour: clampInt(w?.loggedHour, 0, 23, 12),
+        note: String(w?.note || '').slice(0, 500),
+        updatedAt: serverTimestamp(),
+      };
+      if (includeCreatedAt) data.createdAt = serverTimestamp();
+      return data;
+    }
+
+    function sanitizeDayFlagPayload(dateISO, kind, uid, includeCreatedAt) {
+      if (!DATE_REGEX.test(dateISO)) return null;
+      if (kind !== 'break' && kind !== 'skip') return null;
+      const data = {
+        ownerId: uid,
+        date: dateISO,
+        kind,
+        updatedAt: serverTimestamp(),
+      };
+      if (includeCreatedAt) data.createdAt = serverTimestamp();
+      return data;
+    }
+
+    async function ensureUserProfile(user) {
+      const profilePath = `users/${user.uid}`;
+      const profileRef = doc(db, 'users', user.uid);
+      try {
+        const snap = await getDoc(profileRef);
+        const fields = sanitizeProfileFields(user);
+        if (!snap.exists()) {
+          await setDoc(profileRef, {
+            ownerId: user.uid,
+            ...fields,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          return { exists: false, data: null };
+        }
+        return { exists: true, data: snap.data() };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, profilePath);
+      }
+    }
+
+    async function testConnection() {
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('the client is offline')) {
+          console.error('Please check your Firebase configuration.');
+        }
+      }
+    }
+
+    async function pullAll(silent = false) {
+      if (!authReady || !currentUser || !db) return;
+      const uid = currentUser.uid;
+      setCloudStatus('Syncing…');
+      try {
+        const profilePath = `users/${uid}`;
+        let profileSnap;
+        try {
+          profileSnap = await getDoc(doc(db, 'users', uid));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.GET, profilePath);
+        }
+
+        const workoutsPath = `users/${uid}/workouts`;
+        let workoutsSnap;
+        try {
+          const wq = query(
+            collection(db, 'users', uid, 'workouts'),
+            where('ownerId', '==', uid),
+            limit(MAX_QUERY_LIMIT)
+          );
+          workoutsSnap = await getDocs(wq);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.LIST, workoutsPath);
+        }
+
+        const flagsPath = `users/${uid}/dayFlags`;
+        let flagsSnap;
+        try {
+          const fq = query(
+            collection(db, 'users', uid, 'dayFlags'),
+            where('ownerId', '==', uid),
+            limit(MAX_QUERY_LIMIT)
+          );
+          flagsSnap = await getDocs(fq);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.LIST, flagsPath);
+        }
+
+        const hasCloudEntries = workoutsSnap.size > 0 || flagsSnap.size > 0;
+        if (hasCloudEntries || !silent) {
+          const nextWorkouts = {};
+          workoutsSnap.forEach((d) => {
+            const data = d.data();
+            nextWorkouts[d.id] = {
+              date: data.date || d.id,
+              type: data.type,
+              duration: data.duration,
+              mood: data.mood,
+              loggedHour: data.loggedHour,
+              note: data.note || '',
+            };
+          });
+
+          const nextBreaks = {};
+          const nextSkips = {};
+          flagsSnap.forEach((d) => {
+            const data = d.data();
+            if (data.kind === 'break') nextBreaks[d.id] = true;
+            if (data.kind === 'skip') nextSkips[d.id] = true;
+          });
+
+          if (hasCloudEntries || !silent) {
+            state.workouts = nextWorkouts;
+            state.breakDays = nextBreaks;
+            state.skipDays = nextSkips;
+          }
+
+          if (profileSnap.exists()) {
+            const p = profileSnap.data();
+            if (typeof p.weeklyGoal === 'number') state.weeklyGoal = clampInt(p.weeklyGoal, 2, 7, 5);
+            if (p.theme === 'dark' || p.theme === 'light') state.theme = p.theme;
+            if (typeof p.soundEnabled === 'boolean') state.soundEnabled = p.soundEnabled;
+          }
+
+          state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveState();
+          renderAll();
+          if (typeof renderSoundToggleBtn === 'function') renderSoundToggleBtn();
+          setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+          if (!silent) showToast('Pulled workouts from Cloud');
+        } else {
+          setCloudStatus('Signed in · Push to upload');
+        }
+      } catch (err) {
+        setCloudStatus('Sync error');
+        if (!silent) showToast('Could not pull cloud data');
+      }
+    }
+
+    async function pushAll() {
+      if (!authReady || !currentUser || !db) return;
+      const uid = currentUser.uid;
+      setCloudStatus('Uploading…');
+      try {
+        const profileResult = await ensureUserProfile(currentUser);
+        if (profileResult.exists) {
+          const fields = sanitizeProfileFields(currentUser);
+          try {
+            await updateDoc(doc(db, 'users', uid), {
+              ...fields,
+              updatedAt: serverTimestamp(),
+            });
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+          }
+        }
+
+        // Fetch existing doc IDs once so we preserve immutable createdAt on updates
+        const existingWorkoutIds = new Set();
+        const existingFlagIds = new Set();
+        try {
+          const wSnap = await getDocs(
+            query(collection(db, 'users', uid, 'workouts'), where('ownerId', '==', uid), limit(MAX_QUERY_LIMIT))
+          );
+          wSnap.forEach((d) => existingWorkoutIds.add(d.id));
+          const fSnap = await getDocs(
+            query(collection(db, 'users', uid, 'dayFlags'), where('ownerId', '==', uid), limit(MAX_QUERY_LIMIT))
+          );
+          fSnap.forEach((d) => existingFlagIds.add(d.id));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.LIST, `users/${uid}/workouts`);
+        }
+
+        const ops = [];
+        for (const [iso, w] of Object.entries(state.workouts || {})) {
+          if (!DATE_REGEX.test(iso)) continue;
+          const ref = doc(db, 'users', uid, 'workouts', iso);
+          const existsInCloud = existingWorkoutIds.has(iso);
+          if (existsInCloud) {
+            const payload = sanitizeWorkoutPayload(iso, w, uid, false);
+            if (payload) {
+              ops.push((b) =>
+                b.update(ref, {
+                  type: payload.type,
+                  duration: payload.duration,
+                  mood: payload.mood,
+                  loggedHour: payload.loggedHour,
+                  note: payload.note,
+                  updatedAt: serverTimestamp(),
+                })
+              );
+            }
+          } else {
+            const payload = sanitizeWorkoutPayload(iso, w, uid, true);
+            if (payload) ops.push((b) => b.set(ref, payload));
+          }
+          if (existingFlagIds.has(iso)) {
+            ops.push((b) => b.delete(doc(db, 'users', uid, 'dayFlags', iso)));
+          }
+        }
+
+        for (const iso of Object.keys(state.breakDays || {})) {
+          if (!DATE_REGEX.test(iso) || state.workouts?.[iso]) continue;
+          const ref = doc(db, 'users', uid, 'dayFlags', iso);
+          if (existingFlagIds.has(iso)) {
+            ops.push((b) => b.update(ref, { kind: 'break', updatedAt: serverTimestamp() }));
+          } else {
+            ops.push((b) => b.set(ref, sanitizeDayFlagPayload(iso, 'break', uid, true)));
+          }
+          if (existingWorkoutIds.has(iso)) {
+            ops.push((b) => b.delete(doc(db, 'users', uid, 'workouts', iso)));
+          }
+        }
+
+        for (const iso of Object.keys(state.skipDays || {})) {
+          if (!DATE_REGEX.test(iso) || state.workouts?.[iso] || state.breakDays?.[iso]) continue;
+          const ref = doc(db, 'users', uid, 'dayFlags', iso);
+          if (existingFlagIds.has(iso)) {
+            ops.push((b) => b.update(ref, { kind: 'skip', updatedAt: serverTimestamp() }));
+          } else {
+            ops.push((b) => b.set(ref, sanitizeDayFlagPayload(iso, 'skip', uid, true)));
+          }
+          if (existingWorkoutIds.has(iso)) {
+            ops.push((b) => b.delete(doc(db, 'users', uid, 'workouts', iso)));
+          }
+        }
+
+        // Commit in bounded chunks
+        for (let i = 0; i < ops.length; i += BATCH_CHUNK_SIZE) {
+          const batch = writeBatch(db);
+          const slice = ops.slice(i, i + BATCH_CHUNK_SIZE);
+          slice.forEach((fn) => fn(batch));
+          try {
+            await batch.commit();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, `users/${uid}`);
+          }
+        }
+
+        state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+        showToast('Uploaded workouts to Cloud');
+      } catch (err) {
+        setCloudStatus('Sync error');
+        showToast('Upload failed — check connection');
+      }
+    }
+
+    async function saveWorkout(dateISO, w) {
+      if (!authReady || !currentUser || !db || !DATE_REGEX.test(dateISO)) return;
+      const uid = currentUser.uid;
+      try {
+        await ensureUserProfile(currentUser);
+        const wRef = doc(db, 'users', uid, 'workouts', dateISO);
+        const wSnap = await getDoc(wRef);
+        if (wSnap.exists()) {
+          const p = sanitizeWorkoutPayload(dateISO, w, uid, false);
+          if (p) {
+            await updateDoc(wRef, {
+              type: p.type,
+              duration: p.duration,
+              mood: p.mood,
+              loggedHour: p.loggedHour,
+              note: p.note,
+              updatedAt: serverTimestamp(),
+            });
+          }
+        } else {
+          const p = sanitizeWorkoutPayload(dateISO, w, uid, true);
+          if (p) await setDoc(wRef, p);
+        }
+
+        const fRef = doc(db, 'users', uid, 'dayFlags', dateISO);
+        const fSnap = await getDoc(fRef);
+        if (fSnap.exists()) {
+          await deleteDoc(fRef);
+        }
+
+        state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+      } catch (err) {
+        setCloudStatus('Sync error');
+        handleFirestoreError(err, OperationType.WRITE, `users/${uid}/workouts/${dateISO}`);
+      }
+    }
+
+    async function saveDayFlag(dateISO, kind) {
+      if (!authReady || !currentUser || !db || !DATE_REGEX.test(dateISO)) return;
+      const uid = currentUser.uid;
+      try {
+        await ensureUserProfile(currentUser);
+        const fRef = doc(db, 'users', uid, 'dayFlags', dateISO);
+        const fSnap = await getDoc(fRef);
+        if (fSnap.exists()) {
+          await updateDoc(fRef, { kind, updatedAt: serverTimestamp() });
+        } else {
+          await setDoc(fRef, sanitizeDayFlagPayload(dateISO, kind, uid, true));
+        }
+
+        const wRef = doc(db, 'users', uid, 'workouts', dateISO);
+        const wSnap = await getDoc(wRef);
+        if (wSnap.exists()) {
+          await deleteDoc(wRef);
+        }
+
+        state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+      } catch (err) {
+        setCloudStatus('Sync error');
+        handleFirestoreError(err, OperationType.WRITE, `users/${uid}/dayFlags/${dateISO}`);
+      }
+    }
+
+    async function deleteEntry(dateISO) {
+      if (!authReady || !currentUser || !db || !DATE_REGEX.test(dateISO)) return;
+      const uid = currentUser.uid;
+      try {
+        const wRef = doc(db, 'users', uid, 'workouts', dateISO);
+        const fRef = doc(db, 'users', uid, 'dayFlags', dateISO);
+        const [wSnap, fSnap] = await Promise.all([getDoc(wRef), getDoc(fRef)]);
+        const deletes = [];
+        if (wSnap.exists()) deletes.push(deleteDoc(wRef));
+        if (fSnap.exists()) deletes.push(deleteDoc(fRef));
+        if (deletes.length) await Promise.all(deletes);
+
+        state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+      } catch (err) {
+        setCloudStatus('Sync error');
+        handleFirestoreError(err, OperationType.DELETE, `users/${uid}/workouts/${dateISO}`);
+      }
+    }
+
+    function schedulePreferenceSync() {
+      if (!authReady || !currentUser || !db) return;
+      clearTimeout(prefDebounceTimer);
+      prefDebounceTimer = setTimeout(async () => {
+        if (!currentUser) return;
+        const uid = currentUser.uid;
+        try {
+          const result = await ensureUserProfile(currentUser);
+          if (result.exists) {
+            await updateDoc(doc(db, 'users', uid), {
+              weeklyGoal: clampInt(state.weeklyGoal, 2, 7, 5),
+              theme: state.theme === 'light' ? 'light' : 'dark',
+              soundEnabled: Boolean(state.soundEnabled),
+              updatedAt: serverTimestamp(),
+            });
+          }
+          state.cloud.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveState();
+          setCloudStatus(`Synced · ${state.cloud.lastSynced}`);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+        }
+      }, 1000);
+    }
+
+    async function handleGoogleSignIn() {
+      if (!auth || !googleProvider) {
+        showToast('Firebase config unavailable');
+        return;
+      }
+      const labelEl = document.getElementById('btn-google-signin-label');
+      if (labelEl) labelEl.textContent = 'Signing in…';
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showToast('Signed in with Google');
+      } catch (err) {
+        console.error('Google Sign-In error:', err);
+        if (err?.code === 'auth/popup-closed-by-user') {
+          showToast('Sign-in canceled');
+        } else if (err?.code === 'auth/popup-blocked') {
+          showToast('Allow popups to sign in with Google');
+        } else {
+          showToast('Google sign-in failed');
+        }
+      } finally {
+        if (labelEl) labelEl.textContent = 'Continue with Google';
+      }
+    }
+
+    async function handleGoogleSignOut() {
+      if (!auth) return;
+      try {
+        clearTimeout(prefDebounceTimer);
+        await signOut(auth);
+        statusText = '';
+        showToast('Signed out');
+      } catch (err) {
+        showToast('Sign-out failed');
+      }
+    }
+
+    window.MeowsclesCloud = {
+      getUser: () => currentUser,
+      isSignedIn: () => Boolean(authReady && currentUser),
+      getStatusText: () => statusText,
+      signIn: handleGoogleSignIn,
+      signOut: handleGoogleSignOut,
+      pullAll,
+      pushAll,
+      saveWorkout,
+      saveDayFlag,
+      deleteEntry,
+      schedulePreferenceSync,
+    };
+
+    try {
+      const cfg = await fetch('/firebase-applet-config.json').then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+      const app = initializeApp(cfg);
+      auth = getAuth(app);
+      db = getFirestore(app, cfg.firestoreDatabaseId);
+      googleProvider = new GoogleAuthProvider();
+      testConnection();
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        authReady = true;
+        if (user) {
+          setCloudStatus('Google connected');
+          try {
+            await ensureUserProfile(user);
+            await pullAll(true);
+          } catch (err) {
+            console.error('Initial cloud sync error:', err);
+            setCloudStatus('Connected · tap Push');
+          }
+        } else {
+          statusText = '';
+          if (typeof updateSyncUI === 'function') updateSyncUI();
+        }
+      });
+    } catch (err) {
+      console.error('Firebase initialization failed:', err);
+      authReady = true;
+    }
   </script>
 </body>
 </html>
