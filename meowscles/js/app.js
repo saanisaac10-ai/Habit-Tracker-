@@ -14,6 +14,8 @@ const fmt = (iso, opts) => parseISO(iso).toLocaleDateString('en-GB', opts);
 const hours = (min) => (min < 60 ? `${min} min` : `${(min / 60).toFixed(min < 600 ? 1 : 0).replace('.0', '')} h`);
 const face = (score) => `assets/mood_${mood(score).score}.png`;
 const CAT = 'assets/meowscles_cat.png';
+const START = '2026-12-22'; // the owner asked for their history to begin here
+const early = () => (state.keepEarly ? [] : allDates(state).filter((iso) => iso < START));
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 let state = load();
@@ -196,6 +198,12 @@ function weekCard() {
 }
 
 function askCard() {
+  const old = early();
+  if (old.length) {
+    return `<section class="card ask"><h2>Start from ${fmt(START, { day: 'numeric', month: 'long' })}?</h2>
+      <p>This removes ${plural(old.length, 'entry', 'entries')} before that date${state.sync.uid ? ', here and in the cloud' : ''}. Everything from ${fmt(START, { day: 'numeric', month: 'long' })} on stays.</p>
+      <div class="row"><button class="btn main" data-act="start-fresh">Remove ${old.length}</button><button class="btn" data-act="keep-early">Keep them</button></div></section>`;
+  }
   if (samples.length && !state.samplesKept) {
     return `<section class="card ask"><h2>${plural(samples.length, 'entry', 'entries')} here ${samples.length === 1 ? 'isn’t' : 'aren’t'} yours</h2>
       <p>The first version filled the app with made-up workouts. They’re inflating your streak and insights. Anything you logged or edited stays.</p>
@@ -572,6 +580,17 @@ const actions = {
   year: (d) => { ui.year = d.v; render(); },
   cell: (d) => { ui.cell = ui.cell === d.day ? null : d.day; render(); },
   more: () => { ui.shown += 20; render(); },
+  'start-fresh': () => {
+    const old = early();
+    try {
+      localStorage.setItem('meowscles_before_reset', JSON.stringify(state)); // a way back after Undo has gone
+    } catch {
+      return toast('This phone is out of storage, so nothing was removed.');
+    }
+    const back = change(old.map((iso) => [iso, null]));
+    toast(`${plural(old.length, 'entry', 'entries')} removed`, { sub: `Your history starts on ${fmt(START, { day: 'numeric', month: 'long' })}`, onUndo: back, ms: 9000 });
+  },
+  'keep-early': () => { state.keepEarly = true; save(); render(); },
   'drop-samples': () => { const n = samples.length; const back = change(samples.map((iso) => [iso, null])); toast(`${plural(n, 'made-up entry', 'made-up entries')} removed`, { onUndo: back, ms: 9000 }); },
   'keep-samples': () => { samples.forEach(mark); state.samplesKept = true; save(); render(); upload(); },
   settings: () => { armed = ''; renderSettings(); $('#settings').showModal(); },
