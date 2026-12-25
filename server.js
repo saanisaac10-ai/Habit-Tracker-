@@ -22,6 +22,8 @@ app.use(
       if (filePath.endsWith('manifest.json')) {
         res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
       }
+      // Always check for a newer version, so an update reaches phones on the next open.
+      if (/\.(html|js|css|json)$/.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
     },
   })
 );
