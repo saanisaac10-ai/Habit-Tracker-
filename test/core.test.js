@@ -166,3 +166,15 @@ test('sync: a different account is announced before merging', async () => {
   assert.deepEqual(seen, ['someone-else', 'me']);
   assert.deepEqual(c.allDates(cloud.db), ['2026-12-25']);
 });
+
+test('sync: clearing everything before a date also clears the cloud, and it stays cleared', async () => {
+  const cloud = fakeCloud({ '2026-12-20': w(), '2026-12-21': 'break', '2026-12-22': w(), '2026-12-24': 'skip' });
+  const s = make();
+  const sync = phone(s, cloud);
+  await sync.full();
+  for (const iso of c.allDates(s)) if (iso < '2026-12-22') log(s, iso, null);
+  await sync.changes();
+  await sync.full();
+  assert.deepEqual(c.allDates(s), ['2026-12-22', '2026-12-24']);
+  assert.deepEqual(c.allDates(cloud.db), ['2026-12-22', '2026-12-24']);
+});
